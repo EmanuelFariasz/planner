@@ -1,5 +1,5 @@
 // Guarda o app no aparelho para abrir sem internet. Aqui entra só o código; os dados ficam no banco do navegador.
-const V = 'planner-932b48b9', ARQ = ['./', 'index.html', 'fontes.css', 'style.css', 'celular.js', 'core.js', 'app.js', 'icone-180.png', 'icone-192.png', 'lib/xlsx.full.min.js', 'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'fontes/comfortaa-latin-700-normal.woff2', 'fontes/montserrat-latin-600-normal.woff2', 'fontes/montserrat-latin-700-normal.woff2'];
+const V = 'planner-47229e52', ARQ = ['./', 'index.html', 'fontes.css', 'style.css', 'celular.js', 'core.js', 'app.js', 'icone-180.png', 'icone-192.png', 'lib/xlsx.full.min.js', 'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'fontes/comfortaa-latin-700-normal.woff2', 'fontes/montserrat-latin-600-normal.woff2', 'fontes/montserrat-latin-700-normal.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(ARQ.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('planner-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

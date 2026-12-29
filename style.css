@@ -1,4 +1,4 @@
-:root{color-scheme:light;--az:#0062ff;--bl:#4285f4;--ink:#434343;--mut:#666;--ln:#e3e3e3;--ci:#f3f3f3;--am:#fff2cc;--am2:#fffbef;--vd:#d9ead3;--vm:#f4cccc;--fv:#0b8043;--fm:#85200c;--bg:#fafafa}
+:root{color-scheme:only light!important;--az:#0062ff;--bl:#4285f4;--ink:#434343;--mut:#666;--ln:#e3e3e3;--ci:#f3f3f3;--am:#fff2cc;--am2:#fffbef;--vd:#d9ead3;--vm:#f4cccc;--fv:#0b8043;--fm:#85200c;--bg:#fafafa}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Arial,Helvetica,sans-serif;overflow-x:clip}
@@ -142,3 +142,6 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}#toast{bottom:calc(
 .it.pend{background:#fffbef}.it.dup{opacity:.6}
 }
 .cads .pri{order:-1;grid-column:1/-1}body:has(.guia) .periodo{visibility:hidden}
+/* cores fixas: o planner é sempre claro, mesmo quando o Claude ou o aparelho está no modo escuro */
+dialog{background:#fff}dialog,dialog::backdrop{color-scheme:only light}
+input:not([type=checkbox]):not([type=color]):not([type=file]),select,textarea{background-color:#fff;color:var(--ink)}
