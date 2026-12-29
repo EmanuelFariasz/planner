@@ -39,5 +39,11 @@ if (!window.claude) (() => {
   const pronto = (async () => { try { bd = await abre(); base = await le('base') || {}; srv = await le('srv') || []; fila = await le('fila') || []; } catch { erro = 'Este navegador não deixa guardar os dados no aparelho.'; } monta(); if (par() && !Object.keys(base).length) { carregou = true; await sincroniza(); } carregou = true; avisa(); if (par()) marca(200); })();
   addEventListener('online', () => marca(200)); addEventListener('offline', pinta); document.addEventListener('visibilitychange', () => { if (!document.hidden) marca(300); else if (fila.length) sincroniza(); }); setInterval(() => { if (!document.hidden) marca(0); }, 180000);
   try { navigator.storage?.persist?.(); } catch { }
-  if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => { });
+  /* versão nova do app: procura ao abrir e ao voltar para ele, e troca sozinha quando ninguém está digitando */
+  if ('serviceWorker' in navigator && isSecureContext) {
+    const sw = navigator.serviceWorker, tinha = !!sw.controller; let nova = false, ult = Date.now();
+    const troca = () => { if (nova && !document.querySelector('dialog[open]') && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName || '')) { nova = false; location.reload(); } };
+    sw.addEventListener('controllerchange', () => { if (tinha) { nova = true; troca(); setInterval(troca, 4000); } });
+    sw.register('sw.js', { updateViaCache: 'none' }).then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - ult > 6e4) { ult = Date.now(); r.update().catch(() => { }); } })).catch(() => { });
+  }
 })();
