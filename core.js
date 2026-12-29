@@ -116,7 +116,33 @@ const Core = (() => {
     for (const [c, v] of Object.entries(regras || {})) if (v && v.k) { out.set(c, v.k); if (v.fixo) out.fixo.add(c); }
     return out;
   }
+  /* o nome da loja já diz o que ela vende: [expressão, categoria, R quando é entrada]; a primeira que casar vale */
+  const PISTAS = [
+[/\b(FARMACIAS?|DROGARIA|DROGASIL|DROGA RAIA|RAIADROGASIL|PAGUE MENOS)\b/,'c11'],
+[/\b(SPOTIFY|NETFLIX|GOOGLE ONE|APPLE COM BILL|ICLOUD|ADOBE|CANVA|OPENAI|CHATGPT|ANTHROPIC|CLAUDE AI|AMAZONPRIMEBR|DISNEY PLUS|HBO|DUOGOURMET)\b/,'c19'],
+[/\b(BRISANET)\b/,'c08'],[/\b(VIVO CONTROLE|INTER ?CEL)\b/,'c09'],[/\bRECEITA FEDERAL\b/,'c35'],
+[/^AZUL LINHAS|\b(LATAM|GOL LINHAS|TAP WEB|GOTOGATE\d*|BOOKING|HOSTELWORLD|HOSTEL|HOTEL|POUSADA|AIRBNB|DECOLAR|FLIXBUS|BLABLACAR|TAXA DE EMBARQUE)\b|^FLIX\b/,'c26'],
+[/\b(SYMPLA|INGRESSO|CINEMA|CINEMARK|CINEPOLIS|KINOPLEX|OUTGO|YUZER|TEMBICI|WHOOSH|LETSGOPATINETES)\b|^ZIG\b/,'c18'],
+[/^IFD .*(SUPERMERCADONHO|DISTRIBUICAO)|\b(SUPERMERCADOS?NHO|MERCEARIA|HORTIFRUTI|SACOLAO|QUITANDA|VAREJAO|ATACADAO|ATACADISTA|ASSAI|PAO DE ACUCAR|COMPANHIA BRASILEIRA DE DISTRIBUICAO|CARREFOUR|SMART MARKET|PADARIA|PANIFICADORA\w*|A GRANEL)\b/,'c05'],
+[/^(IFD|99FOOD)\b|CONVENIE?NC|\b(\w*BURGU?ER\w*|\w*BURGUERIA|HAMBURGUERIA|\w*ESPETINHO\w*|ESPETOS|PIZZA|PIZZARIA|SUBWAY|MCDONALDS\w*|BOBS|HABIBS|ACAI|SORVETES?|GELATERIA|GELATO|GELAD|PALETOS|BACIO DI LATTE|CAFE|CAFFE|CAFETERIA|LANCHONETE\w*|LANCHES|\w*LANCHES|PASTEL|TAPIOCARIA|ESFIHARIA|DOCERIA|PAST[E]?LARIA|CANTINA|CHURRASCARIA|BAR|CARDAPIOWEB|ZAMP|OFNER)\b/,'c27'],
+[/\b(RESTAURANTE|COMEDORIA|GALETERIA)\b/,'c29'],
+[/\b(CALCADOS|ROUPAS|RENNER|RIACHUELO|TORRA|HERING\w*|HERINGSTOREML|C E A|MODAS|MORMAII)\b/,'c21'],
+[/\b(ENXOVAIS)\b/,'c22'],
+[/^POSTO |\b(SHELL BOX|PETROLEO|COMBUSTIVEIS|ESTACIONAMENTO|CONCESSIONARIA ROTA|PEDAGIO|SEM PARAR)\b/,'c03'],
+[/^UBER TRIP/,'c03'],
+[/\b(LAVANDERIA)\b/,'c12'],[/^CASAR PRE/,'c32'],[/^(HUBLA|HOTMART|KIWIFY|UDEMY)\b/,'c31'],
+[/^CASHBACK\b/,'c42','R'],[/^EVENTO B3\b/,'c39','R']];
+  /* hist.pistas são as anotações particulares (base/pistas): { nome: { k, o: 'o que é' } }; sem k, a loja é variada e fica para olhar depois */
+  function pista(desc, p, hist, cfg) {
+    const n = semDev(nomeBase(desc, cfg)), P = hist.pistas || {}, a = Object.keys(P).filter(x => (' ' + n + ' ').includes(' ' + x + ' ') || n.startsWith(x)).sort((x, y) => y.length - x.length)[0];
+    if (a && P[a] && p === 'D') return { k: P[a].k || '', de: P[a].o ? 'pesq' : 'nome', o: P[a].o || '' };
+    const r = PISTAS.find(x => (x[2] || 'D') === p && x[0].test(n)); return r ? { k: r[1], de: 'nome' } : null;
+  }
   function sugere(desc, p, hist, cfg, cartao) {
+    const s = sugereBase(desc, p, hist, cfg, cartao); if (s || ehPessoa(desc, cfg)) return s;
+    const q = pista(desc, p, hist, cfg); return q && q.k && (!hist.cats || hist.cats[q.k]) ? q : null;
+  }
+  function sugereBase(desc, p, hist, cfg, cartao) {
     const ch = chave(desc, p, cfg), c = hist.get(ch); if (c && (hist.fixo?.has(ch) || !ehPessoa(desc, cfg))) return { k: c, de: 'hist' };
     if (cartao) { if (p === 'R' && /PAGAMENTO|PAGTO/.test(limpo(desc))) return { k: FAT, de: 'regra' }; return null; }
     if (p === 'D' && /(PAGAMENTO|PAGTO|DEBITO AUTOMATICO).*FATURA/.test(limpo(desc))) return { k: FAT, de: 'regra' };
@@ -377,6 +403,6 @@ const Core = (() => {
   const ano = (S, y, real, moeda = '') => MES.map((_, i) => { const o = mes(S, y, i + 1, real, moeda); return { r: o.receitas, d: o.despesas, semCusto: o.semCusto }; });
   function saldo(S, conta) { return r2((S.contas[conta]?.ini || 0) + S.lan.reduce((s, r) => s + (r.c === conta && !r.dup && r.s ? (r.p === 'R' ? r.x : -r.x) : 0), 0)); }
 
-  return { MES, MESES, FAT, TR, AP, p2, r2, iso, limpo, semAcento, num, data, nomeBase, chave, semNome, neutro, ehProprio, ehPix, ehPessoa, semDev, historico, sugere, texto, csv, ofx, cabecalho, papeis, linhas, parcelaDe, duplicados, parcelou, ehParc: t => PARC.test(limpo(t)), vencFatura, vencPago, alocaPagamento, ehPagamento, somaMes, mes, ano, saldo, soma, moedaDe, reembolsos, custos, ehWise, wise, pdfLinhas, dias, somaDia, faturas, previsao, quita };
+  return { MES, MESES, FAT, TR, AP, p2, r2, iso, limpo, semAcento, num, data, nomeBase, chave, semNome, neutro, ehProprio, ehPix, ehPessoa, semDev, historico, sugere, pista, texto, csv, ofx, cabecalho, papeis, linhas, parcelaDe, duplicados, parcelou, ehParc: t => PARC.test(limpo(t)), vencFatura, vencPago, alocaPagamento, ehPagamento, somaMes, mes, ano, saldo, soma, moedaDe, reembolsos, custos, ehWise, wise, pdfLinhas, dias, somaDia, faturas, previsao, quita };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

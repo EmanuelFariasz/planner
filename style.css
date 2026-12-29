@@ -145,3 +145,4 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}#toast{bottom:calc(
 /* cores fixas: o planner é sempre claro, mesmo quando o Claude ou o aparelho está no modo escuro */
 dialog{background:#fff}dialog,dialog::backdrop{color-scheme:only light}
 input:not([type=checkbox]):not([type=color]):not([type=file]),select,textarea{background-color:#fff;color:var(--ink)}
+@media(max-width:620px){.pv.lote table{width:100%;table-layout:fixed}.pv.lote :is(th,td):is(:nth-child(2),:nth-child(4)){display:none}.pv.lote :is(th,td){white-space:normal;overflow-wrap:anywhere}.pv.lote :is(th,td):nth-child(3){width:27%}.pv.lote :is(th,td):nth-child(5){width:34%}.pv.lote .ch{white-space:normal;text-align:left}}
